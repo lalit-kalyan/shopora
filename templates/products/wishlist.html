@@ -1,0 +1,60 @@
+{% extends 'base/base.html' %} 
+{% block title %}My Wishlist - Shopora{% endblock%} 
+{% block content %}
+<h1 class="text-2xl font-bold text-gray-900 mb-8">My Wishlist</h1>
+
+{% if wishlist_items %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    {% for item in wishlist_items %}
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden group relative">
+        <!-- Remove Button -->
+        <a href="{% url 'toggle_wishlist' item.product.id %}"
+            class="absolute top-3 right-3 z-10 w-8 h-8 bg-white rounded-full shadow flex items-center justify-center text-red-500 hover:bg-red-50">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                </path>
+            </svg>
+        </a>
+
+        <a href="{% url 'product_detail' item.product.slug %}">
+            <div class="aspect-square bg-gray-100 overflow-hidden">
+                {% if item.product.thumbnail %}
+                <img src="{{ item.product.thumbnail }}" alt="{{ item.product.name }}"
+                    class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                {% else %}
+                <div class="w-full h-full flex items-center justify-center text-gray-400">
+                    No Image
+                </div>
+                {% endif %}
+            </div>
+            <div class="p-4">
+                <p class="text-xs text-gray-500 mb-1">
+                    {{ item.product.vendor.store_name }}
+                </p>
+                <h3 class="font-medium text-gray-900 mb-2 line-clamp-2">
+                    {{ item.product.name }}
+                </h3>
+                <div class="flex items-center gap-2">
+                    <span class="text-lg font-bold text-gray-900">₹{{ item.product.price }}</span>
+                    {% if item.product.compare_price %}
+                    <span class="text-sm text-gray-400 line-through">₹{{ item.product.compare_price }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-16 bg-white rounded-xl">
+    <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+        </path>
+    </svg>
+    <p class="text-gray-500 mb-4">Your wishlist is empty</p>
+    <a href="{% url 'product_list' %}" class="text-gray-900 font-medium hover:underline">Browse Products</a>
+</div>
+{% endif %} 
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Write Review - {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <a href="{% url 'product_detail' product.slug %}" class="text-gray-600 hover:text-gray-900 mb-4 inline-block">← Back
+        to Product</a>
+
+    <div class="bg-white rounded-2xl shadow-sm p-8">
+        <h1 class="text-2xl font-bold text-gray-900 mb-2">Write a Review</h1>
+        <p class="text-gray-600 mb-6">{{ product.name }}</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- Rating -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Rating *</label>
+                <div class="flex gap-4">
+                    {% for value, label in form.rating.field.choices %}
+                    <label class="flex items-center gap-1 cursor-pointer">
+                        <input type="radio" name="rating" value="{{ value }}" class="text-yellow-500" required>
+                        <span class="text-yellow-500">{{ value }} ★</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if form.rating.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.rating.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Title -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                {{ form.title }}
+            </div>
+
+            <!-- Comment -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Your Review *</label>
+                {{ form.comment }}
+                {% if form.comment.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.comment.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="bg-gray-900 text-white px-6 py-2 rounded-lg hover:bg-gray-800">
+                Submit Review
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

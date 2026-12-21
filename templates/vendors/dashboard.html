@@ -1,0 +1,87 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Dashboard - {{ vendor.store_name }}{% endblock %}
+
+{% block content %}
+<div class="flex gap-8">
+    
+    <!-- Sidebar -->
+    <aside class="w-64 flex-shrink-0">
+        <div class="bg-white rounded-xl shadow-sm p-4">
+            <div class="text-center mb-6 pb-4 border-b">
+                {% if vendor.logo %}
+                    <img src="{{ vendor.logo }}" alt="" class="w-16 h-16 rounded-full mx-auto mb-2 object-cover">
+                {% else %}
+                    <div class="w-16 h-16 rounded-full bg-gray-200 mx-auto mb-2"></div>
+                {% endif %}
+                <h3 class="font-semibold text-gray-900">{{ vendor.store_name }}</h3>
+                <span class="text-xs text-green-600">{{ vendor.get_status_display }}</span>
+            </div>
+            
+            <nav class="space-y-1">
+                <a href="{% url 'vendor_dashboard' %}" class="block px-4 py-2 rounded-lg bg-gray-900 text-white">Dashboard</a>
+                <a href="{% url 'vendor_products' %}" class="block px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100">Products</a>
+                <a href="{% url 'vendor_orders' %}" class="block px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100">Orders</a>
+                <a href="{% url 'store_settings' %}" class="block px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100">Settings</a>
+            </nav>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <div class="flex-1">
+        <h1 class="text-2xl font-bold text-gray-900 mb-6">Dashboard</h1>
+        
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <p class="text-sm text-gray-500">Total Products</p>
+                <p class="text-3xl font-bold text-gray-900">{{ total_products }}</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <p class="text-sm text-gray-500">Total Orders</p>
+                <p class="text-3xl font-bold text-gray-900">{{ total_orders }}</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <p class="text-sm text-gray-500">Pending Orders</p>
+                <p class="text-3xl font-bold text-yellow-600">{{ pending_orders }}</p>
+            </div>
+        </div>
+        
+        <!-- Recent Orders -->
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <h2 class="font-semibold text-gray-900 mb-4">Recent Orders</h2>
+            
+            {% if recent_orders %}
+            <table class="w-full">
+                <thead>
+                    <tr class="text-left text-sm text-gray-500 border-b">
+                        <th class="pb-3">Order</th>
+                        <th class="pb-3">Product</th>
+                        <th class="pb-3">Qty</th>
+                        <th class="pb-3">Amount</th>
+                        <th class="pb-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent_orders %}
+                    <tr class="border-b last:border-0">
+                        <td class="py-3 text-sm">{{ item.order.order_number }}</td>
+                        <td class="py-3 text-sm">{{ item.product_name }}</td>
+                        <td class="py-3 text-sm">{{ item.quantity }}</td>
+                        <td class="py-3 text-sm">₹{{ item.total_price }}</td>
+                        <td class="py-3">
+                            <span class="text-xs px-2 py-1 rounded-full bg-yellow-100 text-yellow-700">
+                                {{ item.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="text-gray-500 text-center py-4">No orders yet</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

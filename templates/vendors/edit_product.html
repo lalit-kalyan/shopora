@@ -1,0 +1,111 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Edit Product - {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="flex gap-8">
+    
+    <!-- Sidebar -->
+    <aside class="w-64 flex-shrink-0">
+        <div class="bg-white rounded-xl shadow-sm p-4">
+            <div class="text-center mb-6 pb-4 border-b">
+                {% if vendor.logo %}
+                    <img src="{{ vendor.logo.url }}" alt="" class="w-16 h-16 rounded-full mx-auto mb-2 object-cover">
+                {% else %}
+                    <div class="w-16 h-16 rounded-full bg-gray-200 mx-auto mb-2"></div>
+                {% endif %}
+                <h3 class="font-semibold text-gray-900">{{ vendor.store_name }}</h3>
+            </div>
+            
+            <nav class="space-y-1">
+                <a href="{% url 'vendor_dashboard' %}" class="block px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100">Dashboard</a>
+                <a href="{% url 'vendor_products' %}" class="block px-4 py-2 rounded-lg bg-gray-900 text-white">Products</a>
+                <a href="{% url 'vendor_orders' %}" class="block px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100">Orders</a>
+            </nav>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <div class="flex-1">
+        <div class="flex items-center gap-4 mb-6">
+            <a href="{% url 'vendor_products' %}" class="text-gray-600 hover:text-gray-900">← Back</a>
+            <h1 class="text-2xl font-bold text-gray-900">Edit Product</h1>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Product Name *</label>
+                            {{ form.name }}
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Category *</label>
+                            {{ form.category }}
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Short Description</label>
+                            {{ form.short_description }}
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Description *</label>
+                            {{ form.description }}
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Price (₹) *</label>
+                                {{ form.price }}
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Compare Price (₹)</label>
+                                {{ form.compare_price }}
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Thumbnail Image</label>
+                            {% if product.thumbnail %}
+                                <img src="{{ product.thumbnail }}" alt="" class="w-24 h-24 object-cover rounded-lg mb-2">
+                            {% endif %}
+                            {{ form.thumbnail }}
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                            {{ form.status }}
+                        </div>
+                        
+                        <div class="flex items-center gap-2">
+                            {{ form.is_featured }}
+                            <label class="text-sm text-gray-700">Featured Product</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 pt-6 border-t flex justify-between">
+                    <div class="flex gap-4">
+                        <button type="submit" class="bg-gray-900 text-white px-6 py-2 rounded-lg hover:bg-gray-800">
+                            Update Product
+                        </button>
+                        <a href="{% url 'vendor_products' %}" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                            Cancel
+                        </a>
+                    </div>
+                    <a href="{% url 'delete_product' product.id %}" class="text-red-600 hover:underline">
+                        Delete Product
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

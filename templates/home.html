@@ -1,0 +1,258 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Shopora - Multi Vendor Marketplace{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="relative bg-gray-900 rounded-2xl overflow-hidden mb-12">
+    <div class="absolute inset-0">
+        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600" alt="Shopping"
+            class="w-full h-full object-cover opacity-40">
+    </div>
+
+    <div class="relative max-w-7xl mx-auto px-6 py-20 md:py-28">
+        <div class="max-w-2xl">
+            <span class="inline-block bg-white/10 text-white text-sm px-4 py-1 rounded-full mb-4 backdrop-blur-sm">
+                New Collection 2025
+            </span>
+            <h1 class="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
+                Discover Amazing<br>Products
+            </h1>
+            <p class="text-lg text-gray-300 mb-8 max-w-lg">
+                Shop from thousands of trusted vendors. Quality products at the best prices, delivered to your doorstep.
+            </p>
+            <div class="flex flex-wrap gap-4">
+                <a href="{% url 'product_list' %}"
+                    class="inline-flex items-center bg-white text-gray-900 px-8 py-3 rounded-lg font-medium hover:bg-gray-100 transition">
+                    Shop Now
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                    </svg>
+                </a>
+                <a href="{% url 'become_vendor' %}"
+                    class="inline-flex items-center border border-white/30 text-white px-8 py-3 rounded-lg font-medium hover:bg-white/10 transition">
+                    Become a Vendor
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Categories -->
+{% if categories %}
+<div class="mb-16">
+    <div class="flex justify-between items-end mb-8">
+        <div>
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Shop by Category</h2>
+            <p class="text-gray-500 mt-1">Browse our wide range of categories</p>
+        </div>
+        <a href="{% url 'product_list' %}"
+            class="hidden md:flex items-center text-gray-600 hover:text-gray-900 font-medium">
+            View All
+            <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
+        {% for category in categories %}
+        <a href="{% url 'product_list' %}?category={{ category.slug }}"
+            class="group bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden">
+            <div class="aspect-square bg-gray-100 relative overflow-hidden">
+                {% if category.image %}
+                <img src="{{ category.image }}" alt="{{ category.name }}"
+                    class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                {% else %}
+                <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+                    <span class="text-4xl font-bold text-gray-300">{{ category.name|first }}</span>
+                </div>
+                {% endif %}
+                <!-- Overlay -->
+                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition duration-300"></div>
+            </div>
+            <div class="p-4 text-center">
+                <h3 class="font-semibold text-gray-900 group-hover:text-gray-700">{{ category.name }}</h3>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Mobile View All -->
+    <div class="mt-6 text-center md:hidden">
+        <a href="{% url 'product_list' %}"
+            class="inline-flex items-center text-gray-600 hover:text-gray-900 font-medium">
+            View All Categories
+            <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Featured Products -->
+{% if featured_products %}
+<div class="mb-16">
+    <div class="flex justify-between items-end mb-8">
+        <div>
+            <span class="inline-block bg-amber-100 text-amber-700 text-xs font-semibold px-3 py-1 rounded-full mb-2">
+                ✨ FEATURED
+            </span>
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Premium Collection</h2>
+            <p class="text-gray-500 mt-1">Handpicked products just for you</p>
+        </div>
+        <a href="{% url 'product_list' %}"
+            class="hidden md:flex items-center text-gray-600 hover:text-gray-900 font-medium">
+            View All
+            <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for product in featured_products %}
+        <a href="{% url 'product_detail' product.slug %}"
+            class="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100">
+            <!-- Image -->
+            <div class="aspect-square bg-gray-50 relative overflow-hidden">
+                {% if product.thumbnail %}
+                <img src="{{ product.thumbnail }}" alt="{{ product.name }}"
+                    class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                {% else %}
+                <div class="w-full h-full flex items-center justify-center text-gray-300">No Image</div>
+                {% endif %}
+
+                <!-- Featured Badge -->
+                <span class="absolute top-3 left-3 bg-amber-500 text-white text-xs font-semibold px-2 py-1 rounded">
+                    Featured
+                </span>
+
+                <!-- Discount Badge -->
+                {% if product.discount_percentage %}
+                <span class="absolute top-3 right-3 bg-red-500 text-white text-xs font-semibold px-2 py-1 rounded">
+                    -{{ product.discount_percentage }}%
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Content -->
+            <div class="p-5">
+                <p class="text-xs text-gray-400 uppercase tracking-wide mb-1">{{ product.vendor.store_name }}</p>
+                <h3 class="font-semibold text-gray-900 mb-3 line-clamp-2 group-hover:text-gray-700">{{ product.name }}
+                </h3>
+
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl font-bold text-gray-900">₹{{ product.price }}</span>
+                        {% if product.compare_price %}
+                        <span class="text-sm text-gray-400 line-through">₹{{ product.compare_price }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Promotional Banner -->
+<div class="mb-16">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Banner 1 - Sale -->
+        <a href="{% url 'product_list' %}" class="relative rounded-2xl overflow-hidden group h-48 md:h-64">
+            <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=800" alt="Sale"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent flex items-center">
+                <div class="p-6 md:p-8">
+                    <span class="inline-block bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                        LIMITED TIME
+                    </span>
+                    <h3 class="text-2xl md:text-3xl font-bold text-white mb-2">Mega Sale</h3>
+                    <p class="text-gray-200 mb-4">Up to 50% off on selected items</p>
+                    <span class="inline-flex items-center text-white font-medium">
+                        Shop Now
+                        <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                        </svg>
+                    </span>
+                </div>
+            </div>
+        </a>
+
+        <!-- Banner 2 - New Arrivals -->
+        <a href="{% url 'product_list' %}" class="relative rounded-2xl overflow-hidden group h-48 md:h-64">
+            <img src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=800" alt="New Arrivals"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent flex items-center">
+                <div class="p-6 md:p-8">
+                    <span class="inline-block bg-white text-gray-900 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                        JUST IN
+                    </span>
+                    <h3 class="text-2xl md:text-3xl font-bold text-white mb-2">New Arrivals</h3>
+                    <p class="text-gray-200 mb-4">Fresh styles added daily</p>
+                    <span class="inline-flex items-center text-white font-medium">
+                        Explore
+                        <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                        </svg>
+                    </span>
+                </div>
+            </div>
+        </a>
+
+    </div>
+</div>
+
+<!-- Latest Products -->
+{% if latest_products %}
+<div class="mb-16">
+    <div class="flex justify-between items-end mb-8">
+        <div>
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900">New Arrivals</h2>
+            <p class="text-gray-500 mt-1">Check out what's new</p>
+        </div>
+        <a href="{% url 'product_list' %}"
+            class="hidden md:flex items-center text-gray-600 hover:text-gray-900 font-medium">
+            View All
+            <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        {% for product in latest_products %}
+        <a href="{% url 'product_detail' product.slug %}"
+            class="group bg-white rounded-xl overflow-hidden hover:shadow-md transition">
+            <div class="aspect-square bg-gray-100 overflow-hidden">
+                {% if product.thumbnail %}
+                <img src="{{ product.thumbnail }}" alt="{{ product.name }}"
+                    class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                {% endif %}
+            </div>
+            <div class="p-4">
+                <h3 class="font-medium text-gray-900 text-sm mb-2 line-clamp-1">{{ product.name }}</h3>
+                <span class="font-bold text-gray-900">₹{{ product.price }}</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Empty State -->
+{% if not featured_products and not latest_products %}
+<div class="text-center py-16">
+    <p class="text-gray-500 mb-4">No products available yet</p>
+    <a href="{% url 'become_vendor' %}" class="text-gray-900 font-medium hover:underline">Become a Vendor and start
+        selling</a>
+</div>
+{% endif %}
+{% endblock %}

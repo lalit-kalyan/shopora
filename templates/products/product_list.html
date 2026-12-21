@@ -1,0 +1,93 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Shop - Shopora{% endblock %}
+
+{% block content %}
+<div class="flex gap-8">
+
+    <!-- Sidebar Filters -->
+    <aside class="w-64 flex-shrink-0">
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <h3 class="font-semibold text-gray-900 mb-4">Categories</h3>
+            <ul class="space-y-2">
+                <li>
+                    <a href="{% url 'product_list' %}" class="text-gray-600 hover:text-gray-900">All Products</a>
+                </li>
+                {% for category in categories %}
+                <li>
+                    <a href="?category={{ category.slug }}" class="text-gray-600 hover:text-gray-900">
+                        {{ category.name }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </aside>
+
+    <!-- Products Grid -->
+    <div class="flex-1">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold text-gray-900">Products</h1>
+            <span class="text-gray-500">{{ products.count }} products</span>
+        </div>
+
+        {% if products %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for product in products %}
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition">
+                <!-- Product Image -->
+                <div class="aspect-square bg-gray-100 relative">
+                    {% if product.thumbnail %}
+                    <img src="{{ product.thumbnail }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'toggle_wishlist' product.id %}"
+                        class="absolute top-3 right-3 w-8 h-8 bg-white rounded-full shadow flex items-center justify-center {% if product.id in wishlist_ids %}text-red-500{% else %}text-gray-400{% endif %} hover:text-red-500">
+                        <svg class="w-5 h-5"
+                            fill="{% if product.id in wishlist_ids %}currentColor{% else %}none{% endif %}"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                            </path>
+                        </svg>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- Product Info -->
+                <div class="p-4">
+                    <a href="{% url 'vendor_store' product.vendor.slug %}"
+                        class="text-sm text-gray-500 mb-1 hover:text-gray-900 hover:underline">
+                        {{ product.vendor.store_name }}
+                    </a>
+                    <h3 class="font-medium text-gray-900 mb-2">{{ product.name }}</h3>
+
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-lg font-bold text-gray-900">₹{{ product.price }}</span>
+                            {% if product.compare_price %}
+                            <span class="text-sm text-gray-400 line-through ml-2">₹{{ product.compare_price }}</span>
+                            {% endif %}
+                        </div>
+                        {% if product.discount_percentage %}
+                        <span class="text-sm text-green-600 font-medium">{{ product.discount_percentage }}% off</span>
+                        {% endif %}
+                    </div>
+
+                    <a href="{% url 'product_detail' product.slug %}"
+                        class="mt-4 block w-full text-center bg-gray-900 text-white py-2 rounded-lg hover:bg-gray-800">
+                        View Details
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-12 text-gray-500">
+            No products found.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

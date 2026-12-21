@@ -1,0 +1,100 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Variants - {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="flex gap-8">
+    
+    <!-- Sidebar -->
+    <aside class="w-64 flex-shrink-0">
+        <div class="bg-white rounded-xl shadow-sm p-4">
+            <div class="text-center mb-6 pb-4 border-b">
+                {% if vendor.logo %}
+                    <img src="{{ vendor.logo.url }}" alt="" class="w-16 h-16 rounded-full mx-auto mb-2 object-cover">
+                {% else %}
+                    <div class="w-16 h-16 rounded-full bg-gray-200 mx-auto mb-2"></div>
+                {% endif %}
+                <h3 class="font-semibold text-gray-900">{{ vendor.store_name }}</h3>
+            </div>
+            
+            <nav class="space-y-1">
+                <a href="{% url 'vendor_dashboard' %}" class="block px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100">Dashboard</a>
+                <a href="{% url 'vendor_products' %}" class="block px-4 py-2 rounded-lg bg-gray-900 text-white">Products</a>
+                <a href="{% url 'vendor_orders' %}" class="block px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100">Orders</a>
+                <a href="{% url 'store_settings' %}" class="block px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100">Settings</a>
+            </nav>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <div class="flex-1">
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-4">
+                <a href="{% url 'vendor_products' %}" class="text-gray-600 hover:text-gray-900">← Back</a>
+                <h1 class="text-2xl font-bold text-gray-900">Variants: {{ product.name }}</h1>
+            </div>
+            <a href="{% url 'add_variant' product.id %}" class="bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800">
+                + Add Variant
+            </a>
+        </div>
+        
+        {% if variants %}
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr class="text-left text-sm text-gray-500">
+                        <th class="px-6 py-3">SKU</th>
+                        <th class="px-6 py-3">Attributes</th>
+                        <th class="px-6 py-3">Price</th>
+                        <th class="px-6 py-3">Stock</th>
+                        <th class="px-6 py-3">Status</th>
+                        <th class="px-6 py-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for variant in variants %}
+                    <tr class="border-t">
+                        <td class="px-6 py-4 font-medium">{{ variant.sku }}</td>
+                        <td class="px-6 py-4 text-sm">
+                            {% for key, value in variant.attributes.items %}
+                                <span class="inline-block bg-gray-100 px-2 py-1 rounded text-xs mr-1">{{ key }}: {{ value }}</span>
+                            {% empty %}
+                                <span class="text-gray-400">No attributes</span>
+                            {% endfor %}
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if variant.price %}₹{{ variant.price }}{% else %}₹{{ product.price }}{% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="{% if variant.stock == 0 %}text-red-600{% elif variant.stock < 5 %}text-yellow-600{% else %}text-green-600{% endif %}">
+                                {{ variant.stock }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if variant.is_active %}
+                                <span class="text-xs px-2 py-1 rounded-full bg-green-100 text-green-700">Active</span>
+                            {% else %}
+                                <span class="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-700">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <a href="{% url 'edit_variant' variant.id %}" class="text-gray-600 hover:text-gray-900 mr-3">Edit</a>
+                            <form action="{% url 'delete_variant' variant.id %}" method="post" class="inline" onsubmit="return confirm('Delete this variant?')">
+                                {% csrf_token %}
+                                <button type="submit" class="text-red-600 hover:underline">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="bg-white rounded-xl shadow-sm p-12 text-center">
+            <p class="text-gray-500 mb-4">No variants yet</p>
+            <a href="{% url 'add_variant' product.id %}" class="text-gray-900 font-medium hover:underline">Add your first variant</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
